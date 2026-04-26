@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TAILS HUB</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#4af0a0;--green2:#2dd17a;--bg:#0c0f14;--bg2:#111520;--bg3:#131720;
+  --border:#1e2535;--border2:#2a3040;--muted:#778;--muted2:#aab;--red:#ff5b5b;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:#fff;min-height:100vh;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* HEADER */
+header{background:var(--bg2);padding:14px 20px;position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border);}
+.top{display:flex;gap:10px;align-items:center;max-width:1100px;margin:auto;}
+.logo{font-family:'Rajdhani',sans-serif;font-size:26px;font-weight:700;letter-spacing:2px;color:#fff;white-space:nowrap;cursor:pointer;}
+.logo span{color:var(--green);}
+.search{flex:1;}
+.search input{width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border2);background:var(--bg);color:#fff;font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;transition:border .2s;}
+.search input:focus{border-color:var(--green);}
+.menuBtn{background:#1b2333;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-size:22px;cursor:pointer;transition:background .2s;}
+.menuBtn:hover{background:#253045;}
+
+/* WRAP */
+.wrap{max-width:1100px;margin:auto;padding:20px 16px;}
+
+/* HERO BANNER */
+.hero{background:linear-gradient(135deg,#0f1a2e 0%,#0c1520 50%,#0a1215 100%);border:1px solid var(--border);border-radius:18px;padding:32px 28px;margin-bottom:24px;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,#4af0a022 0%,transparent 70%);pointer-events:none;}
+.hero::after{content:'';position:absolute;bottom:-60px;left:20%;width:300px;height:150px;background:radial-gradient(ellipse,#4af0a011 0%,transparent 70%);pointer-events:none;}
+.hero-title{font-family:'Rajdhani',sans-serif;font-size:2rem;font-weight:700;letter-spacing:2px;margin-bottom:6px;}
+.hero-title span{color:var(--green);}
+.hero-sub{color:var(--muted2);font-size:.9rem;max-width:500px;line-height:1.5;}
+.hero-stats{display:flex;gap:20px;margin-top:18px;flex-wrap:wrap;}
+.hero-stat{display:flex;flex-direction:column;gap:2px;}
+.hero-stat-val{font-family:'Rajdhani',sans-serif;font-size:1.4rem;font-weight:700;color:var(--green);}
+.hero-stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+
+/* SORT BAR */
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;}
+.sort-select{background:#1b2333;color:#ccc;border:1px solid var(--border2);border-radius:8px;padding:6px 10px;font-family:'Nunito',sans-serif;font-size:.8rem;outline:none;cursor:pointer;}
+
+/* TABS */
+.tabs{display:flex;gap:8px;overflow:auto;margin-bottom:16px;padding-bottom:2px;}
+.tab{padding:8px 18px;border:none;border-radius:999px;background:#1b2333;color:var(--muted2);cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;white-space:nowrap;transition:all .2s;}
+.tab:hover{background:#253045;}
+.tab.active{background:var(--green);color:#000;}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;}
+
+/* CARD */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s;animation:fadeUp .3s ease both;}
+.card:hover{transform:translateY(-4px);border-color:#4af0a055;box-shadow:0 8px 30px rgba(74,240,160,.06);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.thumb{height:130px;background:linear-gradient(135deg,#1e2a3a,#2a3a55);background-size:cover;background-position:center;cursor:pointer;position:relative;}
+.thumb-overlay{position:absolute;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;}
+.thumb:hover .thumb-overlay{opacity:1;}
+.thumb-zoom{font-size:1.5rem;}
+.pad{padding:12px 14px;display:flex;flex-direction:column;gap:8px;}
+.card-title{font-weight:700;font-size:.95rem;}
+.meta{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.dl-count{color:var(--green);font-size:.72rem;font-weight:700;}
+.card-desc{font-size:.78rem;color:#99a;line-height:1.4;}
+.card-actions{display:flex;gap:6px;margin-top:2px;}
+
+/* BTN */
+.btn{background:var(--green);color:#000;border:none;border-radius:8px;padding:8px 14px;font-weight:700;font-size:.82rem;cursor:pointer;transition:opacity .2s,background .2s;font-family:'Nunito',sans-serif;text-decoration:none;text-align:center;display:inline-block;}
+.btn:hover{opacity:.85;}
+.btn-sec{background:#1b2333;color:#ccc;border:1px solid var(--border2);}
+.btn-sec:hover{background:#253045;opacity:1;}
+.btn-fav{background:transparent;border:1px solid var(--border2);color:var(--muted);font-size:1rem;padding:7px 10px;}
+.btn-fav.active{border-color:#ff6b6b44;color:#ff6b6b;}
+.btn-fav:hover{border-color:#ff6b6b88;color:#ff6b6b;opacity:1;}
+.btn-del{background:transparent;border:1px solid #ff5b5b33;color:var(--red);font-size:.75rem;padding:6px 10px;}
+.btn-del:hover{background:#ff5b5b11;opacity:1;}
+.btn-edit{background:transparent;border:1px solid var(--border2);color:var(--muted2);font-size:.75rem;padding:6px 10px;}
+.btn-edit:hover{background:#1b2333;opacity:1;}
+
+/* ADMIN PAGE */
+#adminPage{display:none;}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px;}
+.admin-header h1{font-family:'Rajdhani',sans-serif;font-size:1.6rem;letter-spacing:1px;}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;}
+.form-group label{font-size:.8rem;color:var(--muted2);text-transform:uppercase;letter-spacing:1px;}
+.form-group input,.form-group textarea,.form-group select{
+  width:100%;padding:10px 14px;border-radius:10px;border:1px solid var(--border2);
+  background:var(--bg);color:#fff;font-family:'Nunito',sans-serif;font-size:.9rem;outline:none;transition:border .2s;
+}
+.form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--green);}
+.form-group textarea{min-height:90px;resize:vertical;}
+.form-group select option{background:var(--bg);}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.pub-actions{display:flex;gap:10px;margin-top:8px;}
+
+/* ITEMS LIST IN ADMIN */
+.admin-items{margin-top:28px;}
+.admin-items h2{font-family:'Rajdhani',sans-serif;font-size:1.2rem;letter-spacing:1px;margin-bottom:12px;color:var(--muted2);}
+.admin-item-row{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.admin-item-thumb{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#1e2a3a,#2a3a55);background-size:cover;background-position:center;flex-shrink:0;}
+.admin-item-info{flex:1;min-width:0;}
+.admin-item-name{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.admin-item-meta{font-size:.72rem;color:var(--muted);margin-top:2px;}
+.admin-item-actions{display:flex;gap:6px;flex-shrink:0;}
+
+/* MENU MODAL */
+#menu{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.8);z-index:100;backdrop-filter:blur(4px);}
+.box{background:var(--bg3);width:100%;max-width:380px;border-radius:18px;padding:24px;border:1px solid var(--border);}
+.box h2{font-family:'Rajdhani',sans-serif;font-size:1.4rem;margin-bottom:16px;}
+.close{float:right;background:var(--red);color:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:1rem;}
+.box .form-group input{margin:0;}
+
+/* PREVIEW MODAL (lightbox) */
+#previewModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.9);z-index:200;backdrop-filter:blur(8px);padding:20px;}
+.preview-box{background:var(--bg3);border:1px solid var(--border);border-radius:18px;width:100%;max-width:500px;overflow:hidden;}
+.preview-img{width:100%;height:220px;background:linear-gradient(135deg,#1e2a3a,#2a3a55);background-size:cover;background-position:center;}
+.preview-body{padding:20px;}
+.preview-title{font-family:'Rajdhani',sans-serif;font-size:1.5rem;font-weight:700;margin-bottom:6px;}
+.preview-meta{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;}
+.preview-desc{font-size:.88rem;color:#bbc;line-height:1.6;margin-bottom:16px;}
+.preview-actions{display:flex;gap:8px;}
+
+/* EDIT MODAL */
+#editModal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.85);z-index:300;backdrop-filter:blur(6px);padding:16px;}
+.edit-box{background:var(--bg3);border:1px solid var(--border);border-radius:18px;padding:24px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;}
+.edit-box h2{font-family:'Rajdhani',sans-serif;font-size:1.3rem;margin-bottom:16px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;}
+.toast-msg{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:.7rem 1.1rem;font-size:.85rem;color:#fff;animation:slideIn .2s ease;box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.toast-msg.ok{border-color:var(--green);color:var(--green);}
+.toast-msg.err{border-color:var(--red);color:var(--red);}
+@keyframes slideIn{from{transform:translateX(50px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* EMPTY STATE */
+.empty{grid-column:1/-1;text-align:center;padding:3rem;color:#445;}
+.empty-icon{font-size:2.5rem;margin-bottom:.5rem;}
+
+/* FAV TAB */
+.fav-badge{background:#ff6b6b;color:#fff;border-radius:999px;font-size:.65rem;padding:1px 6px;margin-left:4px;vertical-align:middle;}
+
+/* BACK TO TOP */
+#backTop{position:fixed;bottom:1.5rem;left:1.5rem;z-index:500;background:var(--green);color:#000;border:none;width:42px;height:42px;border-radius:50%;font-size:1.1rem;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(74,240,160,.3);transition:opacity .2s,transform .2s;}
+#backTop:hover{transform:translateY(-2px);}
+#backTop.show{display:flex;}
+
+footer{text-align:center;color:#445;padding:30px;font-size:.85rem;}
+
+/* UPLOAD BLOCK */
+.upload-block{background:var(--bg);border:2px solid #4af0a033;border-radius:14px;padding:16px;margin-bottom:16px;}
+.upload-label{font-size:.8rem;color:var(--green);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;font-weight:700;}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.upload-section-label{font-size:.75rem;color:var(--muted2);margin-bottom:6px;}
+.upload-btn{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--border2);border-radius:10px;padding:18px 10px;cursor:pointer;text-align:center;transition:border .2s;background:transparent;color:inherit;}
+.upload-btn-icon{font-size:2rem;}
+.upload-btn-text{font-size:.78rem;color:var(--muted);}
+.upload-note{font-size:.72rem;color:#445;margin-top:10px;text-align:center;}
+
+@media(max-width:500px){
+  .form-row{grid-template-columns:1fr;}
+  .upload-grid{grid-template-columns:1fr;}
+  .hero-title{font-size:1.5rem;}
+  .admin-item-row{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<div id="siteWrap">
+
+<header>
+  <div class="top">
+    <div class="logo" onclick="goHome()">TAILS <span>HUB</span></div>
+    <div class="search"><input id="searchInput" placeholder="🔍 Buscar addons, maps, skins..." oninput="applyFilters()"></div>
+    <button class="menuBtn" onclick="openMenu()" title="Admin">⋮</button>
+  </div>
+</header>
+
+<!-- HOME -->
+<div id="homePage" class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-title">TAILS <span>HUB</span></div>
+    <div class="hero-sub">O melhor lugar para encontrar addons, maps, textures e skins para Minecraft Bedrock.</div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="statTotal">0</div>
+        <div class="hero-stat-label">Itens</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="statDownloads">0</div>
+        <div class="hero-stat-label">Downloads</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val" id="statFavs">0</div>
+        <div class="hero-stat-label">Favoritos</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="showCat('all',this)">Todos</button>
+    <button class="tab" onclick="showCat('addon',this)">Addons</button>
+    <button class="tab" onclick="showCat('map',this)">Maps</button>
+    <button class="tab" onclick="showCat('texture',this)">Textures</button>
+    <button class="tab" onclick="showCat('skin',this)">Skins</button>
+    <button class="tab" id="favTab" onclick="showCat('fav',this)">❤️ Favoritos <span class="fav-badge" id="favBadge" style="display:none">0</span></button>
+  </div>
+
+  <!-- SORT BAR -->
+  <div class="bar">
+    <div style="font-size:.8rem;color:var(--muted)" id="countLabel">0 itens</div>
+    <select class="sort-select" id="sortSelect" onchange="applyFilters()">
+      <option value="newest">Mais recentes</option>
+      <option value="oldest">Mais antigos</option>
+      <option value="name">Nome (A-Z)</option>
+      <option value="downloads">Mais baixados</option>
+    </select>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- ADMIN PAGE -->
+<div id="adminPage" class="wrap">
+  <div class="admin-header">
+    <h1>🛠️ Painel Administrativo</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-sec" onclick="goHome()">🏠 Voltar ao site</button>
+      <button class="btn btn-sec" onclick="doLogout()" style="color:var(--red);border-color:#ff5b5b33;">Sair</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD -->
+  <div class="upload-block">
+    <div class="upload-label">📂 Importar Arquivos do Celular</div>
+    <div class="upload-grid">
+      <div>
+        <div class="upload-section-label">🖼️ Imagem / Capa</div>
+        <input type="file" id="imgUploadInput" accept="image/*" style="display:none" onchange="handleImgUpload(this)">
+        <button onclick="document.getElementById('imgUploadInput').click()" id="imgUploadLabel" class="upload-btn">
+          <span class="upload-btn-icon">📷</span>
+          <span class="upload-btn-text">Toque aqui</span>
+        </button>
+        <div id="imgPreviewWrap" style="display:none;margin-top:8px;position:relative;">
+          <img id="imgPreview" style="width:100%;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--border2);">
+          <button onclick="clearImgUpload()" style="position:absolute;top:4px;right:4px;background:var(--red);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:.7rem;">✕</button>
+        </div>
+      </div>
+      <div>
+        <div class="upload-section-label">📦 Arquivo (.zip, .mcpack…)</div>
+        <input type="file" id="fileUploadInput" accept=".zip,.mcpack,.mcworld,.mcaddon,.mctemplate,*/*" style="display:none" onchange="handleFileUpload(this)">
+        <button onclick="document.getElementById('fileUploadInput').click()" id="fileUploadLabel" class="upload-btn">
+          <span class="upload-btn-icon">📁</span>
+          <span class="upload-btn-text">Toque aqui</span>
+        </button>
+        <div id="filePreviewWrap" style="display:none;margin-top:8px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;align-items:center;gap:8px;">
+          <span style="font-size:1.2rem;">📦</span>
+          <div style="flex:1;min-width:0;">
+            <div id="filePreviewName" style="font-size:.78rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+            <div id="filePreviewSize" style="font-size:.7rem;color:var(--muted);"></div>
+          </div>
+          <button onclick="clearFileUpload()" style="background:var(--red);border:none;color:#fff;width:22px;height:22px;border-radius:50%;cursor:pointer;font-size:.7rem;flex-shrink:0;">✕</button>
+        </div>
+      </div>
+    </div>
+    <div class="upload-note">💾 Arquivos ficam salvos no navegador automaticamente.</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-row">
+    <div class="form-group">
+      <label>Nome do item</label>
+      <input id="titleInput" placeholder="Ex: Titan Addon Pack">
+    </div>
+    <div class="form-group">
+      <label>Categoria</label>
+      <select id="catInput">
+        <option value="addon">Addon</option>
+        <option value="map">Map</option>
+        <option value="texture">Texture</option>
+        <option value="skin">Skin</option>
+      </select>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group">
+      <label>Versão</label>
+      <input id="versionInput" placeholder="Ex: 1.20+">
+    </div>
+    <div class="form-group">
+      <label>URL da imagem (opcional se fez upload)</label>
+      <input id="imageInput" placeholder="https://...">
+    </div>
+  </div>
+  <div class="form-group">
+    <label>Link de download (opcional se fez upload)</label>
+    <input id="fileInput" placeholder="https://...">
+  </div>
+  <div class="form-group">
+    <label>Descrição</label>
+    <textarea id="descInput" placeholder="Descreva o item..."></textarea>
+  </div>
+  <div class="pub-actions">
+    <button class="btn" onclick="publish()">📤 Publicar</button>
+  </div>
+
+  <!-- ITENS PUBLICADOS -->
+  <div class="admin-items">
+    <h2>📋 Itens Publicados</h2>
+    <div id="adminItemList"></div>
+  </div>
+</div>
+
+<footer>© 2026 TAILS HUB</footer>
+</div><!-- /siteWrap -->
+
+<!-- MENU MODAL -->
+<div id="menu">
+  <div class="box">
+    <button class="close" onclick="closeMenu()">✖</button>
+    <h2>Acesso Admin</h2>
+    <div class="form-group" style="margin-top:12px;">
+      <label>Usuário</label>
+      <input id="userInput" placeholder="Usuário" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>Senha</label>
+      <input id="passInput" type="password" placeholder="Senha">
+    </div>
+    <button class="btn" onclick="login()" style="width:100%;margin-top:4px;">Entrar</button>
+  </div>
+</div>
+
+<!-- PREVIEW MODAL (lightbox) -->
+<div id="previewModal" onclick="closePreview(event)">
+  <div class="preview-box">
+    <div class="preview-img" id="previewImg"></div>
+    <div class="preview-body">
+      <div class="preview-title" id="previewTitle"></div>
+      <div class="preview-meta" id="previewMeta"></div>
+      <div class="preview-desc" id="previewDesc"></div>
+      <div class="preview-actions">
+        <a class="btn" id="previewDownload" href="#" download>⬇️ Baixar</a>
+        <button class="btn btn-sec" onclick="closePreviewDirect()">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" onclick="closeEdit(event)">
+  <div class="edit-box">
+    <button class="close" onclick="closeEditDirect()" style="margin-bottom:12px;">✖</button>
+    <h2>✏️ Editar Item</h2>
+    <input type="hidden" id="editId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Nome</label>
+        <input id="editTitle" placeholder="Nome do item">
+      </div>
+      <div class="form-group">
+        <label>Categoria</label>
+        <select id="editCat">
+          <option value="addon">Addon</option>
+          <option value="map">Map</option>
+          <option value="texture">Texture</option>
+          <option value="skin">Skin</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Versão</label>
+        <input id="editVersion" placeholder="Ex: 1.20+">
+      </div>
+      <div class="form-group">
+        <label>URL da imagem</label>
+        <input id="editImage" placeholder="https://...">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Link de download</label>
+      <input id="editFile" placeholder="https://...">
+    </div>
+    <div class="form-group">
+      <label>Descrição</label>
+      <textarea id="editDesc"></textarea>
+    </div>
+    <div class="pub-actions">
+      <button class="btn" onclick="saveEdit()">💾 Salvar</button>
+      <button class="btn btn-sec" onclick="closeEditDirect()">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST & BACK TO TOP -->
+<div id="toast"></div>
+<button id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">▲</button>
+
+<script>
+// ── ESTADO GLOBAL ──
+const _c = atob('VXJzbw==');
+const _p = atob('TWFzdGVyMTIz');
+let currentCat = 'all';
+let isAdmin = false;
+let loginAttempts = 0;
+let loginLocked = false;
+let items = [];      // array de objetos de item
+let favs = new Set();
+let totalDownloads = 0;
+
+// ── PERSISTÊNCIA (localStorage) ──
+function saveItems() {
+  try {
+    localStorage.setItem('tailshub_items', JSON.stringify(items));
+  } catch(e) {
+    toast('⚠️ Arquivo grande demais para salvar localmente. Use um link externo.', 'err');
+  }
+}
+function loadItems() {
+  try {
+    const raw = localStorage.getItem('tailshub_items');
+    if (raw) items = JSON.parse(raw);
+  } catch(e) { items = []; }
+}
+function saveFavs() {
+  try { localStorage.setItem('tailshub_favs', JSON.stringify([...favs])); } catch(e) {}
+}
+function loadFavs() {
+  try {
+    const raw = localStorage.getItem('tailshub_favs');
+    if (raw) favs = new Set(JSON.parse(raw));
+  } catch(e) { favs = new Set(); }
+}
+function saveDownloads() {
+  try { localStorage.setItem('tailshub_dl', totalDownloads); } catch(e) {}
+}
+function loadDownloads() {
+  try { totalDownloads = parseInt(localStorage.getItem('tailshub_dl') || '0'); } catch(e) {}
+}
+
+// ── DEFAULTS (itens iniciais) ──
+function seedDefaults() {
+  if (items.length > 0) return;
+  items = [
+    {id:'1', title:'Titan Addon Pack', cat:'addon', version:'1.20+', desc:'Pack completo com novos mobs, armas e ferramentas épicas.', downloads:0, date:Date.now()-86400000*5, imgSrc:'', fileSrc:'', fileName:''},
+    {id:'2', title:'SkyWars Arena', cat:'map', version:'1.19+', desc:'Mapa competitivo para jogar com amigos no SkyWars.', downloads:0, date:Date.now()-86400000*2, imgSrc:'', fileSrc:'', fileName:''},
+  ];
+  saveItems();
+}
+
+// ── RENDER ──
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  const q = document.getElementById('searchInput').value.toLowerCase().trim();
+  const sort = document.getElementById('sortSelect').value;
+
+  let filtered = items.filter(it => {
+    const okCat = currentCat === 'all' || currentCat === it.cat ||
+                  (currentCat === 'fav' && favs.has(it.id));
+    const okText = it.title.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q);
+    return okCat && okText;
+  });
+
+  if (sort === 'newest')    filtered.sort((a,b) => b.date - a.date);
+  if (sort === 'oldest')    filtered.sort((a,b) => a.date - b.date);
+  if (sort === 'name')      filtered.sort((a,b) => a.title.localeCompare(b.title));
+  if (sort === 'downloads') filtered.sort((a,b) => b.downloads - a.downloads);
+
+  grid.innerHTML = '';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div>Nenhum resultado encontrado.</div></div>';
+  } else {
+    filtered.forEach((it, i) => {
+      const card = buildCard(it, i);
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('countLabel').textContent = filtered.length + ' item' + (filtered.length !== 1 ? 's' : '');
+  updateStats();
+}
+
+function buildCard(it, idx) {
+  const isFav = favs.has(it.id);
+  const card = document.createElement('div');
+  card.className = 'card item';
+  card.dataset.id = it.id;
+  card.style.animationDelay = (idx * 40) + 'ms';
+
+  const thumbStyle = it.imgSrc
+    ? `background-image:url(${it.imgSrc});background-size:cover;background-position:center;`
+    : '';
+
+  card.innerHTML = `
+    <div class="thumb" style="${thumbStyle}" onclick="openPreview('${it.id}')">
+      <div class="thumb-overlay"><span class="thumb-zoom">🔍</span></div>
+    </div>
+    <div class="pad">
+      <div class="card-title">${escHtml(it.title)}</div>
+      <div class="meta">
+        <span>${escHtml(it.cat)}</span>
+        ${it.version ? '<span>·</span><span>' + escHtml(it.version) + '</span>' : ''}
+        <span class="dl-count">⬇️ ${it.downloads}</span>
+      </div>
+      ${it.desc ? '<div class="card-desc">' + escHtml(it.desc.slice(0,80)) + (it.desc.length>80?'…':'') + '</div>' : ''}
+      <div class="card-actions">
+        ${it.fileSrc
+          ? `<a class="btn" href="${it.fileSrc}" download="${it.fileName || ''}" onclick="countDownload('${it.id}')">⬇️ Baixar</a>`
+          : `<button class="btn" style="opacity:.5;cursor:default">Sem arquivo</button>`}
+        <button class="btn btn-fav ${isFav ? 'active' : ''}" onclick="toggleFav('${it.id}',this)" title="Favoritar">♥</button>
+      </div>
+    </div>`;
+  return card;
+}
+
+function renderAdminList() {
+  const list = document.getElementById('adminItemList');
+  if (!items.length) { list.innerHTML = '<div style="color:var(--muted);font-size:.85rem;">Nenhum item publicado ainda.</div>'; return; }
+  list.innerHTML = '';
+  [...items].reverse().forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'admin-item-row';
+    row.dataset.id = it.id;
+    const thumbStyle = it.imgSrc ? `background-image:url(${it.imgSrc});background-size:cover;background-position:center;` : '';
+    row.innerHTML = `
+      <div class="admin-item-thumb" style="${thumbStyle}"></div>
+      <div class="admin-item-info">
+        <div class="admin-item-name">${escHtml(it.title)}</div>
+        <div class="admin-item-meta">${escHtml(it.cat)} · ⬇️ ${it.downloads} downloads</div>
+      </div>
+      <div class="admin-item-actions">
+        <button class="btn btn-edit" onclick="openEdit('${it.id}')">✏️</button>
+        <button class="btn btn-del" onclick="deleteItem('${it.id}')">🗑️</button>
+      </div>`;
+    list.appendChild(row);
+  });
+}
+
+// ── STATS ──
+function updateStats() {
+  document.getElementById('statTotal').textContent = items.length;
+  const dlTotal = items.reduce((s,i) => s + (i.downloads||0), 0);
+  document.getElementById('statDownloads').textContent = dlTotal;
+  document.getElementById('statFavs').textContent = favs.size;
+  const favBadge = document.getElementById('favBadge');
+  favBadge.textContent = favs.size;
+  favBadge.style.display = favs.size > 0 ? '' : 'none';
+}
+
+// ── FAVORITOS ──
+function toggleFav(id, btn) {
+  if (favs.has(id)) { favs.delete(id); btn.classList.remove('active'); toast('Removido dos favoritos', ''); }
+  else { favs.add(id); btn.classList.add('active'); toast('❤️ Adicionado aos favoritos!', 'ok'); }
+  saveFavs();
+  updateStats();
+  if (currentCat === 'fav') renderGrid();
+}
+
+// ── DOWNLOAD COUNT ──
+function countDownload(id) {
+  const it = items.find(i => i.id === id);
+  if (it) { it.downloads++; saveItems(); }
+}
+
+// ── PREVIEW (lightbox) ──
+function openPreview(id) {
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  document.getElementById('previewImg').style.cssText =
+    it.imgSrc ? `background-image:url(${it.imgSrc});background-size:cover;background-position:center;width:100%;height:220px;`
+              : 'width:100%;height:220px;background:linear-gradient(135deg,#1e2a3a,#2a3a55);';
+  document.getElementById('previewTitle').textContent = it.title;
+  document.getElementById('previewMeta').textContent =
+    [it.cat, it.version, `⬇️ ${it.downloads} downloads`].filter(Boolean).join('  ·  ').toUpperCase();
+  document.getElementById('previewDesc').textContent = it.desc || 'Sem descrição.';
+  const dl = document.getElementById('previewDownload');
+  if (it.fileSrc) {
+    dl.href = it.fileSrc;
+    dl.setAttribute('download', it.fileName || '');
+    dl.style.display = '';
+    dl.onclick = () => countDownload(id);
+  } else { dl.style.display = 'none'; }
+  document.getElementById('previewModal').style.display = 'flex';
+}
+function closePreview(e) { if (e.target === document.getElementById('previewModal')) closePreviewDirect(); }
+function closePreviewDirect() { document.getElementById('previewModal').style.display = 'none'; }
+
+// ── EDITAR ──
+function openEdit(id) {
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  document.getElementById('editId').value = id;
+  document.getElementById('editTitle').value = it.title;
+  document.getElementById('editCat').value = it.cat;
+  document.getElementById('editVersion').value = it.version || '';
+  document.getElementById('editImage').value = (it.imgSrc && !it.imgSrc.startsWith('data:')) ? it.imgSrc : '';
+  document.getElementById('editFile').value = (it.fileSrc && !it.fileSrc.startsWith('data:')) ? it.fileSrc : '';
+  document.getElementById('editDesc').value = it.desc || '';
+  document.getElementById('editModal').style.display = 'flex';
+}
+function closeEdit(e) { if (e.target === document.getElementById('editModal')) closeEditDirect(); }
+function closeEditDirect() { document.getElementById('editModal').style.display = 'none'; }
+function saveEdit() {
+  const id = document.getElementById('editId').value;
+  const it = items.find(i => i.id === id);
+  if (!it) return;
+  const t = document.getElementById('editTitle').value.trim();
+  if (!t) return toast('Digite o nome!', 'err');
+  it.title = t;
+  it.cat = document.getElementById('editCat').value;
+  it.version = document.getElementById('editVersion').value.trim();
+  it.desc = document.getElementById('editDesc').value.trim();
+  const img = sanitizeUrl(document.getElementById('editImage').value);
+  const file = sanitizeUrl(document.getElementById('editFile').value);
+  if (img) it.imgSrc = img;
+  if (file) { it.fileSrc = file; it.fileName = ''; }
+  saveItems();
+  renderGrid();
+  renderAdminList();
+  closeEditDirect();
+  toast('✅ Item atualizado!', 'ok');
+}
+
+// ── DELETAR ──
+function deleteItem(id) {
+  if (!confirm('Tem certeza que deseja excluir este item?')) return;
+  items = items.filter(i => i.id !== id);
+  favs.delete(id);
+  saveItems();
+  saveFavs();
+  renderGrid();
+  renderAdminList();
+  toast('🗑️ Item excluído.', '');
+}
+
+// ── UPLOAD ──
+let uploadedImgDataUrl = null;
+let uploadedFileDataUrl = null;
+let uploadedFileName = null;
+
+function handleImgUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) return toast('Selecione apenas imagens!', 'err');
+  if (file.size > 10 * 1024 * 1024) return toast('Imagem muito grande! Máx 10MB.', 'err');
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedImgDataUrl = e.target.result;
+    document.getElementById('imageInput').value = '';
+    document.getElementById('imgPreview').src = uploadedImgDataUrl;
+    document.getElementById('imgPreviewWrap').style.display = 'block';
+    document.getElementById('imgUploadLabel').style.borderColor = 'var(--green)';
+    toast('Imagem carregada! ✅', 'ok');
+  };
+  reader.readAsDataURL(file);
+}
+function clearImgUpload() {
+  uploadedImgDataUrl = null;
+  document.getElementById('imgUploadInput').value = '';
+  document.getElementById('imgPreviewWrap').style.display = 'none';
+  document.getElementById('imgUploadLabel').style.borderColor = 'var(--border2)';
+}
+function handleFileUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  if (file.size > 100 * 1024 * 1024) return toast('Arquivo muito grande! Máx 100MB.', 'err');
+  const reader = new FileReader();
+  reader.onload = e => {
+    uploadedFileDataUrl = e.target.result;
+    uploadedFileName = file.name;
+    document.getElementById('fileInput').value = '';
+    document.getElementById('filePreviewName').textContent = file.name;
+    document.getElementById('filePreviewSize').textContent = formatBytes(file.size);
+    document.getElementById('filePreviewWrap').style.display = 'flex';
+    document.getElementById('fileUploadLabel').style.borderColor = 'var(--green)';
+    toast('Arquivo carregado: ' + file.name, 'ok');
+  };
+  reader.readAsDataURL(file);
+}
+function clearFileUpload() {
+  uploadedFileDataUrl = null;
+  uploadedFileName = null;
+  document.getElementById('fileUploadInput').value = '';
+  document.getElementById('filePreviewWrap').style.display = 'none';
+  document.getElementById('fileUploadLabel').style.borderColor = 'var(--border2)';
+}
+function formatBytes(b) {
+  if (b < 1024) return b + ' B';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' KB';
+  return (b/1048576).toFixed(1) + ' MB';
+}
+
+// ── PUBLICAR ──
+function publish() {
+  const t = document.getElementById('titleInput').value.trim();
+  if (!t) return toast('Digite o nome do item!', 'err');
+  const id = Date.now().toString();
+  const cat = document.getElementById('catInput').value;
+  const ver = document.getElementById('versionInput').value.trim();
+  const desc = document.getElementById('descInput').value.trim();
+  const imgSrc = uploadedImgDataUrl || sanitizeUrl(document.getElementById('imageInput').value);
+  const fileSrc = uploadedFileDataUrl || sanitizeUrl(document.getElementById('fileInput').value);
+
+  items.unshift({ id, title: t, cat, version: ver, desc, imgSrc, fileSrc,
+    fileName: uploadedFileName || '', downloads: 0, date: Date.now() });
+  saveItems();
+
+  ['titleInput','versionInput','imageInput','fileInput','descInput'].forEach(id => document.getElementById(id).value = '');
+  clearImgUpload();
+  clearFileUpload();
+
+  renderGrid();
+  renderAdminList();
+  toast('✅ Publicado com sucesso!', 'ok');
+  goHome();
+}
+
+// ── FILTROS / SORT ──
+function showCat(catName, el) {
+  currentCat = catName;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderGrid();
+}
+function applyFilters() { renderGrid(); }
+
+// ── MENU / LOGIN ──
+function openMenu() { document.getElementById('menu').style.display = 'flex'; }
+function closeMenu() {
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('userInput').value = '';
+  document.getElementById('passInput').value = '';
+}
+function login() {
+  if (loginLocked) return toast('Muitas tentativas. Aguarde.', 'err');
+  const u = document.getElementById('userInput').value.trim();
+  const p = document.getElementById('passInput').value;
+  if (u === _c && p === _p) {
+    loginAttempts = 0; isAdmin = true;
+    closeMenu();
+    document.getElementById('homePage').style.display = 'none';
+    document.getElementById('adminPage').style.display = 'block';
+    renderAdminList();
+    toast('Bem-vindo, ' + u + '! 👋', 'ok');
+  } else {
+    loginAttempts++;
+    if (loginAttempts >= 5) {
+      loginLocked = true;
+      toast('Bloqueado por 30s após 5 tentativas erradas.', 'err');
+      setTimeout(() => { loginLocked = false; loginAttempts = 0; }, 30000);
+    } else {
+      toast('Usuário ou senha incorretos. (' + loginAttempts + '/5)', 'err');
+    }
+  }
+}
+function doLogout() {
+  isAdmin = false;
+  document.getElementById('adminPage').style.display = 'none';
+  document.getElementById('homePage').style.display = 'block';
+  toast('Você saiu do painel admin.', 'ok');
+}
+function goHome() {
+  document.getElementById('adminPage').style.display = 'none';
+  document.getElementById('homePage').style.display = 'block';
+}
+
+// ── UTILS ──
+function sanitize(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+function escHtml(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function sanitizeUrl(url) {
+  if (!url) return '';
+  const t = url.trim();
+  return /^https?:\/\//i.test(t) ? t : '';
+}
+
+// ── TOAST ──
+function toast(msg, type = '') {
+  const t = document.getElementById('toast');
+  const el = document.createElement('div');
+  el.className = 'toast-msg ' + type;
+  el.textContent = msg;
+  t.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ── BACK TO TOP ──
+window.addEventListener('scroll', () => {
+  document.getElementById('backTop').classList.toggle('show', window.scrollY > 300);
+});
+
+// ── ENTER NO MENU ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMenu(); closePreviewDirect(); closeEditDirect(); }
+  if (e.key === 'Enter' && document.getElementById('menu').style.display === 'flex') login();
+});
+
+// ── INIT ──
+// Reseta dados antigos com downloads falsos
+if (localStorage.getItem('tailshub_version') !== '2') {
+  localStorage.removeItem('tailshub_items');
+  localStorage.removeItem('tailshub_favs');
+  localStorage.removeItem('tailshub_dl');
+  localStorage.setItem('tailshub_version', '2');
+}
+loadItems();
+loadFavs();
+loadDownloads();
+seedDefaults();
+renderGrid();
+</script>
+</body>
+</html>
